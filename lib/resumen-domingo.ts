@@ -43,7 +43,7 @@ export async function semanaDeLasOtrasApps(db: SupabaseClient, usuario: string, 
   const porVencer = await (async () => {
     const { data, error } = await db
       .from("document_facts")
-      .select("fecha_vencimiento, documents(nombre)")
+      .select("fecha_vencimiento, documents!document_facts_document_id_fkey(nombre)")
       .eq("user_id", usuario)
       .gte("fecha_vencimiento", hoy)
       .lte("fecha_vencimiento", sumarDias(hoy, 30))

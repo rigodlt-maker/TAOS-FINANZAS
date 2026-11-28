@@ -5,6 +5,7 @@ desde la rama `nube-1` de su plantilla y con `TAOS_MODO=nube`. Tu versión propi
 
 ## 1. Base de datos
 - `instalar-nube.sql`: las 4 apps juntas. Se corre **una vez** en el proyecto nuevo. Generado con `node scripts/nube-sql.cjs`.
+- `planes.sql`: los límites de los planes Gratis y Pro (ya viene dentro de `instalar-nube.sql`). Si tu servidor se instaló antes del freemium, córrelo **una vez** en el SQL Editor; se puede repetir sin problema. Pruebas: `TAOS_PG_URL=… npx tsx --test tests/planes.test.ts`.
 - Probado con Postgres real: `npm run prueba:nube` (aislamiento entre dos personas en las 36 tablas, sin llaves cruzadas, y borrar una cuenta no toca a las demás).
 
 ## 2. Supabase › Authentication

@@ -23,8 +23,8 @@ test("estados de Google → los nuestros; quién puede guardar cambios", () => {
   assert.equal(puedeEscribir({ estado: "cancelada", vence: "2026-12-05T00:00:00Z" }, AHORA), true); // ya pagó hasta esa fecha
   assert.equal(puedeEscribir({ estado: "cancelada", vence: "2026-11-01T00:00:00Z" }, AHORA), false);
   for (const e of ["retenida", "pausada", "vencida", "pendiente"] as const) assert.equal(puedeEscribir({ estado: e, vence: "2027-01-01T00:00:00Z" }, AHORA), false, e);
-  assert.match(mensajeDeEstado(null, AHORA)!, /7 días gratis/);
-  assert.match(mensajeDeEstado({ estado: "vencida", vence: null }, AHORA)!, /siguen aquí/);
+  assert.equal(mensajeDeEstado(null, AHORA), null); // plan Gratis: sin aviso arriba
+  assert.match(mensajeDeEstado({ estado: "vencida", vence: null }, AHORA)!, /plan Gratis y no se borró nada/);
   assert.equal(mensajeDeEstado({ estado: "activa", vence: null }, AHORA), null);
 });
 

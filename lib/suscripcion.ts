@@ -1,13 +1,13 @@
 // Nube F4 · La suscripción de Google Play es la licencia de TAOS Nube (una sola para las 4 apps).
 // Reglas puras (sin red): cómo se traduce cada estado de Google y qué puede hacer la persona.
 // - Activa, en periodo de gracia o cancelada pero todavía pagada: usa todo.
-// - Retenida, pausada, vencida o pendiente: SOLO LECTURA. Nada se borra y siempre puede descargar sus datos.
+// - Sin suscripción, retenida, pausada, vencida o pendiente: plan GRATIS (lib/planes.ts). Nada se borra.
 import { createHash } from "node:crypto";
 
 export type EstadoSuscripcion = "activa" | "gracia" | "retenida" | "pausada" | "cancelada" | "vencida" | "pendiente";
 export type Suscripcion = { estado: EstadoSuscripcion; vence: string | null };
 
-// Planes aprobados por Rigo (D4): $59 MXN al mes o $499 MXN al año, con 7 días gratis (la prueba la da Google Play)
+// Planes aprobados por Rigo (D4): $59 MXN al mes o $499 MXN al año. Prueba de Pro de 7 días opcional, la da Google Play
 export const PRODUCTOS = { mensual: "taos_mensual", anual: "taos_anual" } as const;
 export const productoValido = (p: string) => (Object.values(PRODUCTOS) as string[]).includes(p);
 
@@ -33,12 +33,12 @@ export function puedeEscribir(s: Suscripcion | null, ahora = Date.now()): boolea
 }
 
 export function mensajeDeEstado(s: Suscripcion | null, ahora = Date.now()): string | null {
-  if (puedeEscribir(s, ahora)) return s?.estado === "gracia" ? "Hubo un problema con tu pago. Revisa tu método de pago en Google Play para no perder el acceso." : null;
-  if (!s) return "Empieza tus 7 días gratis para usar TAOS. Mientras tanto puedes ver la app, pero no guardar cambios.";
-  if (s.estado === "pendiente") return "Tu pago está pendiente. En cuanto Google lo confirme, podrás guardar cambios.";
-  if (s.estado === "pausada") return "Tu suscripción está en pausa. Puedes ver y descargar tus datos; para guardar cambios, reanúdala en Google Play.";
-  if (s.estado === "retenida") return "Google no pudo cobrar tu suscripción. Actualiza tu método de pago en Google Play; tus datos siguen aquí.";
-  return "Tu suscripción terminó. Tus datos siguen aquí: puedes verlos y descargarlos. Suscríbete otra vez para guardar cambios.";
+  if (puedeEscribir(s, ahora)) return s?.estado === "gracia" ? "Hubo un problema con tu pago. Revisa tu método de pago en Google Play para no perder Pro." : null;
+  if (!s) return null; // plan Gratis: no hay nada que avisar arriba (los candados 🔒 explican cada límite)
+  if (s.estado === "pendiente") return "Tu pago está pendiente. Mientras Google lo confirma, sigues en el plan Gratis.";
+  if (s.estado === "pausada") return "Tu Pro está en pausa: mientras, usas el plan Gratis. No se borró nada; reanúdalo en Google Play.";
+  if (s.estado === "retenida") return "Google no pudo cobrar tu Pro. Actualiza tu método de pago en Google Play; mientras, usas el plan Gratis y no se borra nada.";
+  return "Tu Pro terminó: sigues en el plan Gratis y no se borró nada. Lo que pase de sus límites lo puedes ver y borrar.";
 }
 
 // El token de compra se busca por su huella (así el índice único no guarda el token en claro dos veces)

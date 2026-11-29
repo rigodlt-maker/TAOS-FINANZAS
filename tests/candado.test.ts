@@ -64,3 +64,15 @@ test("los avisos de límite de la base de datos salen en palabras sencillas; otr
   await assert.rejects(r.editarCuenta(), /Esta tarjeta quedó fuera del plan Gratis: la puedes ver y borrar/);
   await assert.rejects(r.otroError(), /se cayó la red/);
 });
+
+test("historial: en Gratis, movimientos() solo trae los últimos 3 meses; en Pro, lo que pidas", async () => {
+  const pedidos: unknown[] = [];
+  const repo = { async movimientos(f?: { desde?: string }) { pedidos.push(f); return []; } };
+  await conPlan(repo, async () => null).movimientos({ desde: "2020-01-01" });
+  await conPlan(repo, async () => null).movimientos();
+  await conPlan(repo, async () => ACTIVA).movimientos({ desde: "2020-01-01" });
+  const desde = (pedidos[0] as { desde: string }).desde;
+  assert.ok(desde > "2020-01-01" && desde.endsWith("-01"), desde);
+  assert.equal((pedidos[1] as { desde: string }).desde, desde);
+  assert.equal((pedidos[2] as { desde: string }).desde, "2020-01-01");
+});

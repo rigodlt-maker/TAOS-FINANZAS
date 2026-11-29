@@ -7,6 +7,7 @@ import { correoPermitido, supabaseConfigurado } from "./supabase/config";
 import { clienteServidor } from "./supabase/servidor";
 import { conPlan } from "./candado";
 import { esNube } from "./modo";
+import type { Plan } from "./planes";
 import { suscripcionDe } from "./suscripcion-servidor";
 import { clienteAdmin } from "./supabase/admin";
 
@@ -24,6 +25,13 @@ export const obtenerRepo = cache(async (): Promise<Repo> => {
 });
 
 // Id de la sesión actual, para marcar de quién es cada borrador guardado sin internet (S15-R6). Demo: "demo".
+// Plan de la sesión: en tu versión propia (y en la demostración) todo está incluido; en Nube, Gratis o Pro
+export const planActual = cache(async (): Promise<Plan> => {
+  if (!esNube() || !supabaseConfigurado()) return "pro";
+  const repo = (await obtenerRepo()) as Repo & { plan?: () => Promise<Plan> };
+  return repo.plan ? repo.plan() : "pro";
+});
+
 export const duenoActual = cache(async (): Promise<string> => {
   if (!supabaseConfigurado()) return "demo";
   const db = await clienteServidor();

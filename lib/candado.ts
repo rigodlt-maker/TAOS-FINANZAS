@@ -4,7 +4,8 @@
 //   2. Los límites con número (cuentas, tarjetas, movimientos al mes) los cuida la base de datos; si avisa
 //      «TAOS_LIMITE…», aquí se traduce a palabras sencillas.
 // Borrar siempre se puede. Descargar tus datos, borrar tu cuenta y los avisos automáticos no pasan por aquí.
-import { mensajeDeLimite, mensajeFuncionPro, METODOS_PRO, planDe, type Plan } from "./planes";
+import { hoyLocal } from "./formato";
+import { inicioHistorial, mensajeDeLimite, mensajeFuncionPro, METODOS_PRO, planDe, type Plan } from "./planes";
 import type { Suscripcion } from "./suscripcion";
 
 export function conPlan<T extends object>(repo: T, leerSuscripcion: () => Promise<Suscripcion | null>, ahora = () => Date.now()): T & { plan: () => Promise<Plan> } {
@@ -18,6 +19,13 @@ export function conPlan<T extends object>(repo: T, leerSuscripcion: () => Promis
       const funcion = METODOS_PRO[prop];
       return async (...args: unknown[]) => {
         if (funcion && (await plan()) !== "pro") throw new Error(mensajeFuncionPro(funcion));
+        // Gratis ve los últimos 3 meses de movimientos (Pro, todo). Lo de antes no se borra: vuelve a verse con Pro.
+        if (prop === "movimientos") {
+          const inicio = inicioHistorial(await plan(), hoyLocal());
+          const filtro = { ...((args[0] as { desde?: string } | undefined) ?? {}) };
+          if (inicio && (!filtro.desde || filtro.desde < inicio)) filtro.desde = inicio;
+          args = [filtro, ...args.slice(1)];
+        }
         try {
           return await valor.apply(objetivo, args);
         } catch (e) {

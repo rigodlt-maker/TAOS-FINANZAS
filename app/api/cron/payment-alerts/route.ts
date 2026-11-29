@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   if (!cronAutorizado(req)) return new Response("No autorizado", { status: 401 });
   try {
     // Nube F1: el mismo trabajo para cada usuario (en modo propia, solo el dueño)
-    const r = await porCadaUsuario(avisarA);
+    const r = await porCadaUsuario(avisarA, { soloPro: true }); // Nube: avisos de pago y rendimientos solo para Pro
     return Response.json({ ok: true, usuarios: r.usuarios, fallas: r.fallas, alertas: r.resultados.reduce((t, x) => t + x.alertas, 0) });
   } catch (e) {
     console.error(e);

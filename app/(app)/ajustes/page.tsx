@@ -21,6 +21,7 @@ import { dinero } from "@/lib/formato";
 import { iaDisponible } from "@/lib/ia";
 import { obtenerRepo } from "@/lib/sesion";
 import { NOMBRES_TIPO_CUENTA, type Cuenta } from "@/lib/tipos";
+import { esNube } from "@/lib/modo";
 
 function CamposCuenta({ cuenta }: { cuenta?: Cuenta }) {
   return (
@@ -128,7 +129,7 @@ export default async function Ajustes() {
           Ver el tutorial otra vez
         </a>
         {/* Lo calcula scripts/integridad.cjs al publicar: sirve para soporte (pide captura de esta línea) */}
-        {process.env.NEXT_PUBLIC_TAOS_MODIFICADA && (
+        {process.env.NEXT_PUBLIC_TAOS_MODIFICADA && !esNube() && (
           <p className="mt-1 text-center text-xs text-muted-foreground">
             {process.env.NEXT_PUBLIC_TAOS_MODIFICADA === "1" ? "Versión modificada · sin soporte de TAOS" : "Versión original de TAOS ✓"}
           </p>

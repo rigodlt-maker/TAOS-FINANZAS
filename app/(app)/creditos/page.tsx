@@ -19,6 +19,7 @@ import {
 import { dinero, dineroCorto, fechaCorta, hoyLocal } from "@/lib/formato";
 import { obtenerRepo } from "@/lib/sesion";
 import type { Credito, Cuenta } from "@/lib/tipos";
+import { AvisoPro } from "@/components/solo-pro";
 
 export const dynamic = "force-dynamic";
 
@@ -124,6 +125,7 @@ export default async function Creditos() {
       <Titulo detalle="Tus créditos del carro, personales, de nómina o de casa. Te digo cuándo terminas, cuánto pagas de intereses y te aviso antes de cada pago.">
         Mis créditos
       </Titulo>
+      <AvisoPro funcion="creditos" />
       <Card className="grid grid-cols-2 gap-3">
         <div>
           <p className="text-sm text-muted-foreground">Debes en créditos</p>

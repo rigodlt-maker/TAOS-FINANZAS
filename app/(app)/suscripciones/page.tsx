@@ -5,9 +5,18 @@ import { dinero, fechaCorta, hoyLocal, mesDe, sumarDias } from "@/lib/formato";
 import { comprasAMeses } from "@/lib/msi";
 import { obtenerRepo } from "@/lib/sesion";
 import { detectarSuscripciones } from "@/lib/suscripciones";
+import { SoloPro } from "@/components/solo-pro";
 
 // Mis suscripciones: todo lo que te cobran cada mes o cada año, y cuáles ya no usas
 export default async function Suscripciones() {
+  return (
+    <SoloPro funcion="suscripciones">
+      <SuscripcionesPro />
+    </SoloPro>
+  );
+}
+
+async function SuscripcionesPro() {
   const repo = await obtenerRepo();
   const hoy = hoyLocal();
   const [movimientos, categorias, cuentas, pagos] = await Promise.all([repo.movimientos({ desde: sumarDias(hoy, -400) }), repo.categorias(), repo.cuentas(), repo.pagos()]);

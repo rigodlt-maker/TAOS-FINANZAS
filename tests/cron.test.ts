@@ -19,3 +19,14 @@ test("el cron exige CRON_SECRET", () => {
   assert.equal(cronAutorizado(pedido("Bearer otro")), false);
   assert.equal(cronAutorizado(pedido()), false);
 });
+
+test("Nube · soloPro: los avisos automáticos solo van a quien es Pro", async () => {
+  const { usuariosDelCron } = await import("../lib/cron");
+  const listar = async () => [
+    { id: "u-pro", email: "pro@demo.mx", email_confirmed_at: "2026-11-01" },
+    { id: "u-gratis", email: "gratis@demo.mx", email_confirmed_at: "2026-11-01" },
+  ];
+  const proDe = async (ids: string[]) => new Set(ids.filter((i) => i === "u-pro"));
+  assert.deepEqual((await usuariosDelCron({ modo: "nube", listar, proDe, soloPro: true })).map((u) => u.id), ["u-pro"]);
+  assert.deepEqual((await usuariosDelCron({ modo: "nube", listar, proDe })).map((u) => u.id), ["u-pro", "u-gratis"]);
+});

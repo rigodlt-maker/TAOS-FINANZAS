@@ -5,6 +5,7 @@ import { repoSupabase } from "./datos/supabase";
 import { clienteAdmin, idDelDueno } from "./supabase/admin";
 import { supabaseConfigurado } from "./supabase/config";
 import { modoTaos, type ModoTaos } from "./modo";
+import { planDe } from "./planes";
 
 // Compara claves sin que el tiempo de respuesta delate cuántos caracteres coinciden
 export function mismaClave(recibida: string | null, esperada: string): boolean {
@@ -42,13 +43,33 @@ async function listarUsuarios(): Promise<UsuarioAuth[]> {
   return todos;
 }
 
-export type OpcionesCron = { modo?: ModoTaos; listar?: () => Promise<UsuarioAuth[]>; dueno?: () => Promise<string>; repoDe?: (id: string) => Repo };
+// soloPro: en Nube, los avisos automáticos (pagos, rendimientos, reportes) son de Pro; Gratis no los recibe.
+// esPro se puede cambiar en pruebas; por omisión lee las suscripciones con la llave secreta.
+export type OpcionesCron = {
+  modo?: ModoTaos;
+  listar?: () => Promise<UsuarioAuth[]>;
+  dueno?: () => Promise<string>;
+  repoDe?: (id: string) => Repo;
+  soloPro?: boolean;
+  proDe?: (ids: string[]) => Promise<Set<string>>;
+};
+
+async function proDeVerdad(ids: string[]): Promise<Set<string>> {
+  const pro = new Set<string>();
+  for (let i = 0; i < ids.length; i += 200) {
+    const { data, error } = await clienteAdmin().from("suscripciones").select("user_id, estado, vence").in("user_id", ids.slice(i, i + 200));
+    if (error) throw new Error(error.message);
+    for (const s of data ?? []) if (planDe({ estado: s.estado, vence: s.vence }) === "pro") pro.add(s.user_id as string);
+  }
+  return pro;
+}
 
 export async function usuariosDelCron(o: OpcionesCron = {}): Promise<UsuarioCron[]> {
   if ((o.modo ?? modoTaos()) === "propia") return [{ id: await (o.dueno ?? idDelDueno)(), correo: null }];
-  const todos = await (o.listar ?? listarUsuarios)();
+  const todos = (await (o.listar ?? listarUsuarios)()).filter((u) => u.email && u.email_confirmed_at);
+  const pro = o.soloPro ? await (o.proDe ?? proDeVerdad)(todos.map((u) => u.id)) : null;
   return todos
-    .filter((u) => u.email && u.email_confirmed_at)
+    .filter((u) => !pro || pro.has(u.id))
     .slice(0, TOPE_POR_RONDA)
     .map((u) => ({ id: u.id, correo: u.email! }));
 }

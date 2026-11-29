@@ -14,7 +14,7 @@ export const dynamic = "force-dynamic";
 export async function GET(req: Request) {
   if (!cronAutorizado(req)) return new Response("No autorizado", { status: 401 });
   try {
-    const r = await porCadaUsuario(reporteDe);
+    const r = await porCadaUsuario(reporteDe, { soloPro: true }); // Nube: el reporte semanal es de Pro (reportes avanzados)
     return Response.json({ ok: true, usuarios: r.usuarios, fallas: r.fallas });
   } catch (e) {
     console.error(e);

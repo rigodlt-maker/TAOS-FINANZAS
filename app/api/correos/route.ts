@@ -25,7 +25,7 @@ async function repoDelEnvio(req: Request): Promise<Repo | null> {
   if (!esNube()) return autorizado(req) ? repoDelDueno() : null;
   const usuario = await duenoDeClave(clienteAdmin(), "correos", claveDelEncabezado(req));
   if (!usuario) return null;
-  // Nube F4: sin suscripción vigente el script ya no registra nada (solo lectura); contesta 402 para que no reintente
+  // Nube: leer los avisos del banco de Gmail es de Pro; en Gratis contesta 402 para que el script no reintente
   if (!puedeEscribir(await suscripcionDe(clienteAdmin(), usuario))) throw new SinSuscripcion();
   return repoSupabase(clienteAdmin(), usuario);
 }
@@ -45,7 +45,7 @@ export async function POST(req: Request) {
   try {
     repoEnvio = await repoDelEnvio(req);
   } catch (e) {
-    if (e instanceof SinSuscripcion) return Response.json({ ok: false, error: "Tu suscripción de TAOS no está activa: por ahora no se registra nada nuevo." }, { status: 402 });
+    if (e instanceof SinSuscripcion) return Response.json({ ok: false, error: "Leer los avisos del banco de tu Gmail es de TAOS Pro: con el plan Gratis no se registra nada nuevo." }, { status: 402 });
   }
   if (!repoEnvio) return Response.json({ ok: false, error: "La clave no coincide" }, { status: 401 });
   const cuerpo = (await req.json().catch(() => null)) as { correos?: Partial<CorreoEntrante>[] } | null;

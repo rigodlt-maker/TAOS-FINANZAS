@@ -8,6 +8,7 @@ import { abiertos, enlaceCalendario, pendiente } from "@/lib/envios";
 import { dinero, fechaCorta, hoyLocal } from "@/lib/formato";
 import { obtenerRepo } from "@/lib/sesion";
 import type { Prestamo } from "@/lib/tipos";
+import { AvisoPro } from "@/components/solo-pro";
 
 export const dynamic = "force-dynamic";
 
@@ -37,6 +38,7 @@ export default async function Prestamos() {
   return (
     <div className="grid gap-4">
       <Titulo detalle="Dile a Tao “Le presté 5 mil a Juan, me paga el 15 de noviembre” y aparece aquí. No cuenta como gasto: es dinero a tu favor. (¿Lo que tú debes al banco? Eso va en Mis créditos.)">Me deben</Titulo>
+      <AvisoPro funcion="prestamos" />
       <Card>
         <p className="text-sm text-muted-foreground">Te deben</p>
         <p className="text-3xl font-semibold text-primary">{dinero(total)}</p>

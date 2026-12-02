@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { borrarCuenta } from "@/lib/mis-datos";
 import { esNube } from "@/lib/modo";
+import { registrar } from "@/lib/piloto";
 import { clienteAdmin } from "@/lib/supabase/admin";
 import { clienteServidor } from "@/lib/supabase/servidor";
 
@@ -13,7 +14,8 @@ export async function borrarMiCuenta(f: FormData) {
   const db = await clienteServidor();
   const { data } = await db.auth.getUser();
   if (!data.user) redirect("/login");
-  // El id sale de TU sesión, nunca del formulario
+  // El id sale de TU sesión, nunca del formulario. Piloto: queda solo el registro de que se borró (sin datos tuyos)
+  await registrar(clienteAdmin(), data.user.id, "borrado");
   await borrarCuenta(clienteAdmin(), data.user.id);
   await db.auth.signOut().catch(() => {});
   redirect("/login?cuenta=borrada");

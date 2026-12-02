@@ -8,6 +8,7 @@ import { clienteServidor } from "./supabase/servidor";
 import { conPlan } from "./candado";
 import { esNube } from "./modo";
 import type { Plan } from "./planes";
+import { registrar, registrarActividad } from "./piloto";
 import { suscripcionDe } from "./suscripcion-servidor";
 import { clienteAdmin } from "./supabase/admin";
 
@@ -20,7 +21,12 @@ export const obtenerRepo = cache(async (): Promise<Repo> => {
   if (!correoPermitido(data.claims.email as string | undefined)) redirect("/acceso-denegado");
   const repo = repoSupabase(db, data.claims.sub);
   // Nube: plan Gratis o Pro (la suscripción se lee con la llave secreta y TU user_id); ver lib/candado.ts
-  if (esNube()) return conPlan(repo, () => suscripcionDe(clienteAdmin(), data.claims.sub));
+  if (esNube()) {
+    const cuenta = data.claims.sub;
+    // Piloto: «usó la app hoy» (una vez al día) y la primera vez al día que topa un límite (sin correo ni nombre)
+    await registrarActividad(clienteAdmin, cuenta);
+    return conPlan(repo, () => suscripcionDe(clienteAdmin(), cuenta), undefined, (recurso) => registrar(clienteAdmin(), cuenta, "limite", { recurso }));
+  }
   return repo;
 });
 

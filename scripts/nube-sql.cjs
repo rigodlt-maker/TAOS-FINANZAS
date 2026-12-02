@@ -9,6 +9,7 @@ const partes = [
   ["Optimizador de Vida", "../taos-panel/supabase/instalar.sql"],
   // Planes Gratis y Pro (solo Nube): va al final porque usa las tablas de las apps y la de suscripciones
   ["Planes Gratis y Pro (solo TAOS Nube)", "supabase/nube/planes.sql"],
+  ["Piloto cerrado: medición mínima (solo TAOS Nube)", "supabase/nube/piloto.sql"],
 ];
 const cabeza = `-- TAOS Nube · instalación completa del servidor (las 4 apps en un solo proyecto de Supabase).
 -- Córrelo UNA sola vez, en el proyecto nuevo de Supabase (SQL Editor › Run). Las actualizaciones después se piden aparte.

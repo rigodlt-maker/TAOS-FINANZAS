@@ -76,3 +76,19 @@ export function inicioHistorial(plan: Plan, hoy: string): string | null {
   const d = new Date(Date.UTC(a, m - 1 - (HISTORIAL_GRATIS_MESES - 1), 1));
   return d.toISOString().slice(0, 10);
 }
+
+// ¿Cuánto te queda? «cerca» = te queda el 10% o menos (90 de 100, 450 de 500; con topes chicos, te queda 1)
+export type NivelUso = "ok" | "cerca" | "lleno";
+export function estadoDeUso(plan: Plan, recurso: Recurso, usados: number): { tope: number | null; quedan: number | null; nivel: NivelUso } {
+  const tope = LIMITES[plan][recurso];
+  if (tope === null) return { tope, quedan: null, nivel: "ok" };
+  const quedan = Math.max(0, tope - usados);
+  const nivel: NivelUso = quedan === 0 ? "lleno" : quedan <= Math.max(1, Math.floor(tope * 0.1)) ? "cerca" : "ok";
+  return { tope, quedan, nivel };
+}
+
+export const NOMBRE_RECURSO: Record<Recurso, [string, string]> = {
+  cuentas: ["cuenta", "cuentas"],
+  tarjetas: ["tarjeta de crédito", "tarjetas de crédito"],
+  movimientos_mes: ["movimiento este mes", "movimientos este mes"],
+};

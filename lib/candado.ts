@@ -8,7 +8,13 @@ import { hoyLocal } from "./formato";
 import { inicioHistorial, mensajeDeLimite, mensajeFuncionPro, METODOS_PRO, planDe, type Plan } from "./planes";
 import type { Suscripcion } from "./suscripcion";
 
-export function conPlan<T extends object>(repo: T, leerSuscripcion: () => Promise<Suscripcion | null>, ahora = () => Date.now()): T & { plan: () => Promise<Plan> } {
+// alTopar: se avisa (para medir el piloto) cuando alguien en Gratis topa un límite o una función de Pro
+export function conPlan<T extends object>(
+  repo: T,
+  leerSuscripcion: () => Promise<Suscripcion | null>,
+  ahora = () => Date.now(),
+  alTopar: (recurso: string) => void | Promise<void> = () => {},
+): T & { plan: () => Promise<Plan> } {
   let revision: Promise<Suscripcion | null> | null = null; // una sola consulta por petición
   const plan = async () => planDe(await (revision ??= leerSuscripcion().catch(() => null)), ahora());
   return new Proxy(repo, {
@@ -18,7 +24,10 @@ export function conPlan<T extends object>(repo: T, leerSuscripcion: () => Promis
       if (typeof valor !== "function" || typeof prop !== "string") return valor;
       const funcion = METODOS_PRO[prop];
       return async (...args: unknown[]) => {
-        if (funcion && (await plan()) !== "pro") throw new Error(mensajeFuncionPro(funcion));
+        if (funcion && (await plan()) !== "pro") {
+          await Promise.resolve(alTopar(funcion)).catch(() => {});
+          throw new Error(mensajeFuncionPro(funcion));
+        }
         // Gratis ve los últimos 3 meses de movimientos (Pro, todo). Lo de antes no se borra: vuelve a verse con Pro.
         if (prop === "movimientos") {
           const inicio = inicioHistorial(await plan(), hoyLocal());
@@ -29,7 +38,10 @@ export function conPlan<T extends object>(repo: T, leerSuscripcion: () => Promis
         try {
           return await valor.apply(objetivo, args);
         } catch (e) {
-          const claro = mensajeDeLimite(e instanceof Error ? e.message : String(e));
+          const texto = e instanceof Error ? e.message : String(e);
+          const claro = mensajeDeLimite(texto);
+          const recurso = /TAOS_LIMITE:(\w+)/.exec(texto)?.[1];
+          if (recurso) await Promise.resolve(alTopar(recurso)).catch(() => {});
           throw claro ? new Error(claro) : e;
         }
       };

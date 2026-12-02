@@ -15,6 +15,9 @@ export function MisDatos() {
       {nube && (
         <details className="mt-4">
           <summary className="flex min-h-11 cursor-pointer items-center text-sm text-destructive">Borrar mi cuenta</summary>
+          <a href="/salida" className="mt-2 block text-sm text-primary">
+            Antes de irte: cuéntanos por qué (3 preguntas, 1 minuto)
+          </a>
           <form action={borrarMiCuenta} className="mt-2 grid gap-2">
             <p className="text-sm text-muted-foreground">
               Se borran para siempre tu cuenta y todo lo que guardaste en las apps TAOS (movimientos, entrenos, documentos y archivos). No se puede deshacer. Antes, descarga tus datos.

@@ -19,3 +19,14 @@ const cabeza = `-- TAOS Nube · instalación completa del servidor (las 4 apps e
 const cuerpo = partes.map(([nombre, ruta]) => `\n-- ################ ${nombre} ################\n${fs.readFileSync(ruta, "utf8").trim()}\n`).join("");
 fs.writeFileSync("supabase/nube/instalar-nube.sql", cabeza + cuerpo);
 console.log("supabase/nube/instalar-nube.sql:", (cabeza + cuerpo).split("\n").length, "líneas");
+
+// Para el servidor de Nube YA instalado: solo lo nuevo del freemium y del piloto, en un archivo para pegar una vez
+// (se puede repetir sin problema). Mismo orden: planes de Administrador, planes de Cerebro y medición del piloto.
+const nuevos = partes.slice(-3);
+const cabezaPiloto = `-- TAOS Nube · Actualización para el piloto cerrado: planes Gratis/Pro (Administrador y Segundo Cerebro) y medición.
+-- Pégalo en Supabase › SQL Editor del proyecto TAOS Nube y toca Run. Se puede correr más de una vez. No borra datos.
+-- Generado con: node scripts/nube-sql.cjs (no editar a mano)
+`;
+const cuerpoPiloto = nuevos.map(([nombre, ruta]) => `\n-- ################ ${nombre} ################\n${fs.readFileSync(ruta, "utf8").trim()}\n`).join("");
+fs.writeFileSync("supabase/nube/actualizar-piloto.sql", cabezaPiloto + cuerpoPiloto);
+console.log("supabase/nube/actualizar-piloto.sql:", (cabezaPiloto + cuerpoPiloto).split("\n").length, "líneas");

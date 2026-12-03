@@ -1,6 +1,6 @@
 {
-  "huella": "296bac059ad0edb933f9e962a7f8b8351a0948e33df80da03f2018b9adf686ac",
-  "fecha": "2026-12-02",
+  "huella": "cdee544fb2636c97202b651ddffa586b70f74ddf1ae82ba9329871c85bcc6e89",
+  "fecha": "2026-12-03",
   "archivos": {
     "app/(app)/agregar/page.tsx": "1302196b0806",
     "app/(app)/ajustes/page.tsx": "b10a1ec2bca7",
@@ -185,7 +185,7 @@
     "public/sw.js": "29a1fef9e0dd",
     "scripts/instalar.cjs": "854592336367",
     "scripts/integridad.cjs": "10e98ba80ec7",
-    "scripts/nube-sql.cjs": "62a21380c2b5",
+    "scripts/nube-sql.cjs": "eeaec233acb3",
     "supabase/instalar.sql": "a96f87eec900",
     "supabase/migrations/0001_esquema.sql": "883aa02e20a9",
     "supabase/migrations/0002_transferencias.sql": "2513b0d68607",
@@ -204,9 +204,10 @@
     "supabase/nube/correos/confirmar-cuenta.html": "c2ce679d9457",
     "supabase/nube/correos/enlace-para-entrar.html": "d3fcb9eaad49",
     "supabase/nube/correos/recuperar-contrasena.html": "6b4c25945616",
-    "supabase/nube/instalar-nube.sql": "0a84fbf5f11b",
+    "supabase/nube/instalar-nube.sql": "91ad9f5622bd",
+    "supabase/nube/piloto-informe.sql": "6f13a39c9bdf",
     "supabase/nube/piloto.sql": "24ad2ecebec5",
-    "supabase/nube/planes.sql": "2bbbd744ac5e",
+    "supabase/nube/planes.sql": "fd217d65f663",
     "tsconfig.json": "42e5282ba3b2"
   }
 }

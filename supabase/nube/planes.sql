@@ -36,6 +36,9 @@ declare
   tope int;
   antes int;
 begin
+  -- Si la fila no es de quien tiene la sesión, no se revisa nada aquí: la regla «Solo el dueño» la rechaza después
+  -- (así un límite nunca deja ver datos de otra persona). Con la llave secreta auth.uid() es null y sí se revisa.
+  if auth.uid() is not null and new.user_id is distinct from auth.uid() then return new; end if;
   if new.es_ejemplo then return new; end if;
   -- Un candado por persona: dos altas al mismo tiempo esperan su turno
   perform pg_advisory_xact_lock(hashtextextended('taos-cuentas:' || new.user_id::text, 0));
@@ -70,6 +73,9 @@ declare
   usados int;
   inicio timestamptz := date_trunc('month', now() at time zone 'America/Mexico_City') at time zone 'America/Mexico_City';
 begin
+  -- Si la fila no es de quien tiene la sesión, no se revisa nada aquí: la regla «Solo el dueño» la rechaza después
+  -- (así un límite nunca deja ver datos de otra persona). Con la llave secreta auth.uid() es null y sí se revisa.
+  if auth.uid() is not null and new.user_id is distinct from auth.uid() then return new; end if;
   -- Los movimientos de las cuentas de ejemplo no cuentan
   if exists (select 1 from public.accounts a where a.id = new.account_id and a.es_ejemplo) then return new; end if;
   perform pg_advisory_xact_lock(hashtextextended('taos-movimientos:' || new.user_id::text, 0));
